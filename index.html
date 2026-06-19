@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E2EE Protocol Comparison — End-to-End Encryption in Messaging Apps</title>
+  <meta name="description" content="Interactive comparison of end-to-end encryption protocols used by WhatsApp, Telegram, and Signal. Featuring live cryptographic demonstrations using real Web Crypto API operations.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- SPLASH SCREEN -->
+    <!-- ═══════════════════════════════════════ -->
+    <div id="splash-screen" class="screen splash-screen active">
+      <div class="splash-bg">
+        <div class="particle" style="--x:10%;--y:20%;--duration:6s;--delay:0s;"></div>
+        <div class="particle" style="--x:80%;--y:15%;--duration:8s;--delay:1s;"></div>
+        <div class="particle" style="--x:30%;--y:70%;--duration:7s;--delay:2s;"></div>
+        <div class="particle" style="--x:70%;--y:60%;--duration:5s;--delay:0.5s;"></div>
+        <div class="particle" style="--x:50%;--y:40%;--duration:9s;--delay:1.5s;"></div>
+        <div class="particle" style="--x:20%;--y:80%;--duration:6.5s;--delay:3s;"></div>
+        <div class="particle" style="--x:90%;--y:50%;--duration:7.5s;--delay:2.5s;"></div>
+        <div class="splash-content">
+          <div class="splash-logo">
+            <span class="material-icons-round">lock</span>
+            <div class="splash-rings">
+              <div class="ring ring-1"></div>
+              <div class="ring ring-2"></div>
+              <div class="ring ring-3"></div>
+            </div>
+          </div>
+          <h1 class="splash-title">E2EE Protocol Comparison</h1>
+          <p class="splash-subtitle">End-to-End Encryption in Messaging Apps</p>
+          <div class="loading-bar">
+            <div class="loading-bar-fill"></div>
+          </div>
+          <p class="splash-credit">A Cryptographic Protocol Comparison — Capstone Project</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- LOGIN SCREEN -->
+    <!-- ═══════════════════════════════════════ -->
+    <div id="login-screen" class="screen login-screen">
+      <div class="login-bg-effects">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+      </div>
+      <div class="login-card" id="login-card">
+        <div class="login-icon">
+          <span class="material-icons-round">shield</span>
+        </div>
+        <h2 id="auth-title">Welcome Back</h2>
+        <p id="auth-subtitle">Sign in to access encryption simulators</p>
+
+        <form id="auth-form" autocomplete="off">
+          <div class="form-group" id="fullname-group" style="display:none;">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" placeholder="Enter your full name">
+          </div>
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter your username" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
+          </div>
+          <div class="form-error" id="auth-error" style="display:none;"></div>
+          <button type="submit" class="btn-primary" id="auth-btn">Sign In</button>
+        </form>
+
+        <div class="login-divider">
+          <span>or</span>
+        </div>
+
+        <button class="btn-secondary" id="toggle-auth">Create an Account</button>
+
+        <p class="login-hint" id="login-hint">
+          Demo credentials: <strong>admin</strong> / <strong>e2ee2024</strong>
+        </p>
+      </div>
+
+      <!-- Pre-plan badge -->
+      <div class="preplan-badge" id="preplan-badge" title="View Pre-Plan Wireframe">
+        <span class="material-icons-round">description</span>
+      </div>
+    </div>
+
+    <!-- Pre-plan Modal -->
+    <div id="preplan-modal" class="modal-overlay" style="display:none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>📋 Pre-Plan Wireframe</h3>
+          <button class="modal-close" id="preplan-close">
+            <span class="material-icons-round">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <img src="preplan.jpeg" alt="E2EE App Pre-Plan Wireframe" onerror="this.style.display='none'">
+          <div class="preplan-list">
+            <h4>Application Screens:</h4>
+            <ul>
+              <li><span class="material-icons-round" style="color:#25D366;">check_circle</span> Splash Screen</li>
+              <li><span class="material-icons-round" style="color:#25D366;">check_circle</span> Login / Registration</li>
+              <li><span class="material-icons-round" style="color:#25D366;">check_circle</span> Dashboard (3 Apps)</li>
+              <li><span class="material-icons-round" style="color:#25D366;">check_circle</span> WhatsApp Simulator</li>
+              <li><span class="material-icons-round" style="color:#25D366;">check_circle</span> Telegram Simulator</li>
+              <li><span class="material-icons-round" style="color:#25D366;">check_circle</span> Signal Simulator</li>
+              <li><span class="material-icons-round" style="color:#25D366;">check_circle</span> Protocol Comparison Table</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- DASHBOARD SCREEN -->
+    <!-- ═══════════════════════════════════════ -->
+    <div id="dashboard-screen" class="screen dashboard-screen">
+      <div class="dashboard-header">
+        <div>
+          <h1>🔐 E2EE Protocol Lab</h1>
+          <p class="dashboard-subtitle">Choose a messaging app to explore its encryption</p>
+        </div>
+        <div class="header-right">
+          <div class="user-badge" id="user-badge">
+            <span class="material-icons-round">person</span>
+            <span id="display-username">admin</span>
+          </div>
+          <button class="logout-btn" id="logout-btn">
+            <span class="material-icons-round">logout</span>
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <div class="apps-grid">
+        <!-- WhatsApp Card -->
+        <div class="app-card whatsapp" id="card-whatsapp" data-app="whatsapp">
+          <div class="app-card-glow"></div>
+          <div class="app-icon whatsapp">
+            <svg viewBox="0 0 32 32" width="36" height="36" fill="white">
+              <path d="M16.01 2C8.27 2 2 8.27 2 16.01c0 2.48.65 4.89 1.88 7.01L2 30l7.18-1.88A14.02 14.02 0 0016.01 30C23.73 30 30 23.73 30 16.01 30 8.27 23.73 2 16.01 2zm0 25.5c-2.24 0-4.43-.6-6.34-1.73l-.45-.27-4.7 1.23 1.25-4.58-.3-.47A11.47 11.47 0 014.5 16.01C4.5 9.65 9.65 4.5 16.01 4.5c3.07 0 5.96 1.2 8.13 3.37a11.42 11.42 0 013.37 8.14c-.01 6.36-5.15 11.49-11.5 11.49zm6.31-8.6c-.35-.17-2.05-1.01-2.37-1.13-.32-.11-.55-.17-.78.18-.23.35-.9 1.13-1.1 1.36-.2.23-.41.26-.76.09-.35-.18-1.48-.55-2.82-1.74-1.04-.93-1.74-2.08-1.95-2.43-.2-.35-.02-.54.15-.71.16-.16.35-.41.53-.62.18-.2.23-.35.35-.58.12-.23.06-.44-.03-.61-.09-.18-.78-1.88-1.07-2.57-.28-.68-.57-.59-.78-.6h-.67c-.23 0-.61.09-.93.44-.32.35-1.22 1.19-1.22 2.91s1.25 3.37 1.42 3.6c.18.24 2.46 3.76 5.96 5.27.83.36 1.48.57 1.99.73.84.27 1.6.23 2.2.14.67-.1 2.05-.84 2.34-1.65.29-.81.29-1.5.2-1.65-.08-.14-.32-.23-.67-.4z"/>
+            </svg>
+          </div>
+          <h3>WhatsApp</h3>
+          <p class="protocol-name">Signal Protocol (via Open Whisper Systems)</p>
+          <div class="protocol-tags">
+            <span class="protocol-tag">X3DH</span>
+            <span class="protocol-tag">Double Ratchet</span>
+            <span class="protocol-tag">AES-256-GCM</span>
+            <span class="protocol-tag">Curve25519</span>
+          </div>
+          <button class="launch-btn whatsapp" onclick="navigateTo('whatsapp-screen')">
+            <span class="material-icons-round">play_arrow</span>
+            Launch Simulator
+          </button>
+        </div>
+
+        <!-- Telegram Card -->
+        <div class="app-card telegram" id="card-telegram" data-app="telegram">
+          <div class="app-card-glow"></div>
+          <div class="app-icon telegram">
+            <svg viewBox="0 0 32 32" width="36" height="36" fill="white">
+              <path d="M16 2C8.27 2 2 8.27 2 16s6.27 14 14 14 14-6.27 14-14S23.73 2 16 2zm6.47 9.57l-2.3 10.84c-.17.77-.63.96-1.28.6l-3.53-2.6-1.7 1.64c-.19.19-.35.35-.71.35l.25-3.57 6.49-5.87c.28-.25-.06-.39-.44-.14l-8.03 5.06-3.45-1.08c-.75-.24-.77-.75.16-1.11l13.48-5.2c.63-.22 1.17.15.97 1.08z"/>
+            </svg>
+          </div>
+          <h3>Telegram</h3>
+          <p class="protocol-name">MTProto 2.0 (Custom Protocol)</p>
+          <div class="protocol-tags">
+            <span class="protocol-tag">Diffie-Hellman</span>
+            <span class="protocol-tag">AES-256-IGE</span>
+            <span class="protocol-tag">SHA-256</span>
+            <span class="protocol-tag">Secret Chats</span>
+          </div>
+          <button class="launch-btn telegram" onclick="navigateTo('telegram-screen')">
+            <span class="material-icons-round">play_arrow</span>
+            Launch Simulator
+          </button>
+        </div>
+
+        <!-- Signal Card -->
+        <div class="app-card signal" id="card-signal" data-app="signal">
+          <div class="app-card-glow"></div>
+          <div class="app-icon signal">
+            <svg viewBox="0 0 32 32" width="36" height="36" fill="white">
+              <path d="M16 2C8.27 2 2 8.27 2 16s6.27 14 14 14 14-6.27 14-14S23.73 2 16 2zm-1 22l-5-5 1.41-1.41L15 21.17l7.59-7.59L24 15l-9 9z"/>
+            </svg>
+          </div>
+          <h3>Signal</h3>
+          <p class="protocol-name">Signal Protocol (Gold Standard)</p>
+          <div class="protocol-tags">
+            <span class="protocol-tag">X3DH</span>
+            <span class="protocol-tag">Double Ratchet</span>
+            <span class="protocol-tag">AES-256-GCM</span>
+            <span class="protocol-tag">Sealed Sender</span>
+          </div>
+          <button class="launch-btn signal" onclick="navigateTo('signal-screen')">
+            <span class="material-icons-round">play_arrow</span>
+            Launch Simulator
+          </button>
+        </div>
+      </div>
+
+      <!-- Protocol Comparison Table -->
+      <div class="comparison-section">
+        <h2>📊 Protocol Comparison</h2>
+        <div class="table-scroll">
+          <table class="comparison-table" id="comparison-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>
+                  <span style="color:#25D366;">●</span> WhatsApp
+                </th>
+                <th>
+                  <span style="color:#2AABEE;">●</span> Telegram
+                </th>
+                <th>
+                  <span style="color:#3A76F0;">●</span> Signal
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Key Exchange</td>
+                <td>X3DH (4 DH operations)</td>
+                <td>Custom Diffie-Hellman</td>
+                <td>X3DH (4 DH operations)</td>
+              </tr>
+              <tr>
+                <td>Per-Message Keys</td>
+                <td>Double Ratchet (KDF + DH)</td>
+                <td>AES-256 + SHA-256 (no ratchet)</td>
+                <td>Double Ratchet (KDF + DH)</td>
+              </tr>
+              <tr>
+                <td>Forward Secrecy</td>
+                <td><span class="checkmark">✓</span> FULL — every message unique</td>
+                <td><span class="crossmark">⚠</span> LIMITED — Secret Chats only</td>
+                <td><span class="checkmark">✓</span> FULL — every message unique</td>
+              </tr>
+              <tr>
+                <td>Post-Compromise Security</td>
+                <td><span class="checkmark">✓</span> YES — DH ratchet self-heals</td>
+                <td><span class="crossmark">✗</span> NO</td>
+                <td><span class="checkmark">✓</span> YES — DH ratchet self-heals</td>
+              </tr>
+              <tr>
+                <td>Default E2EE</td>
+                <td><span class="checkmark">✓</span> ALL chats</td>
+                <td><span class="crossmark">✗</span> SECRET CHATS ONLY</td>
+                <td><span class="checkmark">✓</span> ALL chats</td>
+              </tr>
+              <tr>
+                <td>Open Source</td>
+                <td><span class="checkmark">⚠</span> Encryption layer only</td>
+                <td><span class="crossmark">⚠</span> Client only — server closed</td>
+                <td><span class="checkmark">✓</span> YES — fully audited</td>
+              </tr>
+              <tr>
+                <td>Metadata Protection</td>
+                <td>Limited</td>
+                <td>None</td>
+                <td>Sealed Sender feature</td>
+              </tr>
+              <tr>
+                <td>Verdict</td>
+                <td><span class="verdict-decent">STRONG</span></td>
+                <td><span class="verdict-weak">WEAKER — default not E2EE</span></td>
+                <td><span class="verdict-gold">★ GOLD STANDARD</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dashboard-footer">
+        <p>E2EE Protocol Comparison — Capstone Project &copy; 2024</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- WHATSAPP SIMULATOR -->
+    <!-- ═══════════════════════════════════════ -->
+    <div id="whatsapp-screen" class="screen simulator-screen" style="--app-accent:#25D366;">
+      <div class="sim-header whatsapp">
+        <button class="back-btn" onclick="navigateTo('dashboard-screen')">
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+        <div class="app-icon-small whatsapp">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="white">
+            <path d="M16.01 2C8.27 2 2 8.27 2 16.01c0 2.48.65 4.89 1.88 7.01L2 30l7.18-1.88A14.02 14.02 0 0016.01 30C23.73 30 30 23.73 30 16.01 30 8.27 23.73 2 16.01 2z"/>
+          </svg>
+        </div>
+        <div class="sim-header-info">
+          <h2>WhatsApp E2EE Simulator</h2>
+          <span class="encryption-badge">
+            <span class="status-dot secure"></span>
+            Signal Protocol · End-to-End Encrypted
+          </span>
+        </div>
+      </div>
+
+      <div class="sim-tabs">
+        <div class="sim-tab active" data-tab="wa-chat" data-app="whatsapp">💬 Live Chat</div>
+        <div class="sim-tab" data-tab="wa-keygen" data-app="whatsapp">🔑 Key Exchange</div>
+        <div class="sim-tab" data-tab="wa-crypto" data-app="whatsapp">🔒 Encryption Flow</div>
+        <div class="sim-tab" data-tab="wa-tamper" data-app="whatsapp">⚠️ Tamper Test</div>
+      </div>
+
+      <div class="sim-body">
+        <!-- Chat Tab -->
+        <div class="tab-content active" id="tab-wa-chat">
+          <div class="chat-panel">
+            <div class="chat-messages" id="wa-messages">
+              <div class="system-message">
+                <span class="material-icons-round">lock</span>
+                Messages are end-to-end encrypted. No one outside of this chat can read them.
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" class="chat-input" id="wa-input" placeholder="Type a message..." autocomplete="off">
+              <button class="send-btn whatsapp" id="wa-send">
+                <span class="material-icons-round">send</span>
+              </button>
+            </div>
+          </div>
+          <div class="crypto-panel" id="wa-crypto-panel">
+            <h3>🔐 Encryption Details</h3>
+            <div id="wa-crypto-details">
+              <div class="crypto-step">
+                <div class="crypto-step-title">Session Status</div>
+                <div class="crypto-step-value">Waiting for first message...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Exchange Tab -->
+        <div class="tab-content" id="tab-wa-keygen">
+          <div class="keygen-panel">
+            <h3>🔑 X3DH Key Exchange (Extended Triple Diffie-Hellman)</h3>
+            <p class="keygen-desc">This protocol allows Alice to send messages to Bob even when Bob is offline. Four DH computations create a shared master secret.</p>
+
+            <button class="btn-primary" id="wa-keygen-btn" style="max-width:300px;margin:20px 0;">
+              <span class="material-icons-round">vpn_key</span>
+              Run X3DH Key Exchange
+            </button>
+
+            <div id="wa-keygen-output" class="keygen-output"></div>
+          </div>
+        </div>
+
+        <!-- Encryption Flow Tab -->
+        <div class="tab-content" id="tab-wa-crypto">
+          <div class="encryption-flow-panel">
+            <h3>🔒 Message Encryption Pipeline</h3>
+            <p class="keygen-desc">Type a message to see the full encryption/decryption flow in real-time using AES-256-GCM.</p>
+
+            <div class="flow-input-group">
+              <input type="text" class="chat-input" id="wa-flow-input" placeholder="Enter plaintext message..." value="Hello Bob! This is encrypted!">
+              <button class="btn-primary" id="wa-flow-btn" style="width:auto;padding:12px 24px;">Encrypt</button>
+            </div>
+
+            <div id="wa-flow-output" class="flow-output"></div>
+          </div>
+        </div>
+
+        <!-- Tamper Test Tab -->
+        <div class="tab-content" id="tab-wa-tamper">
+          <div class="tamper-panel">
+            <h3>⚠️ Tampering Detection Demo</h3>
+            <p class="keygen-desc">This demonstrates what happens when an attacker modifies an encrypted message in transit. The HMAC integrity check catches tampering and rejects the message.</p>
+
+            <button class="btn-primary tamper-btn" id="wa-tamper-btn" style="max-width:300px;margin:20px 0;">
+              <span class="material-icons-round">bug_report</span>
+              Simulate Tampering Attack
+            </button>
+
+            <div id="wa-tamper-output" class="tamper-output"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- TELEGRAM SIMULATOR -->
+    <!-- ═══════════════════════════════════════ -->
+    <div id="telegram-screen" class="screen simulator-screen" style="--app-accent:#2AABEE;">
+      <div class="sim-header telegram">
+        <button class="back-btn" onclick="navigateTo('dashboard-screen')">
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+        <div class="app-icon-small telegram">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="white">
+            <path d="M16 2C8.27 2 2 8.27 2 16s6.27 14 14 14 14-6.27 14-14S23.73 2 16 2zm6.47 9.57l-2.3 10.84c-.17.77-.63.96-1.28.6l-3.53-2.6-1.7 1.64c-.19.19-.35.35-.71.35l.25-3.57 6.49-5.87c.28-.25-.06-.39-.44-.14l-8.03 5.06-3.45-1.08c-.75-.24-.77-.75.16-1.11l13.48-5.2c.63-.22 1.17.15.97 1.08z"/>
+          </svg>
+        </div>
+        <div class="sim-header-info">
+          <h2>Telegram E2EE Simulator</h2>
+          <span class="encryption-badge" id="tg-encryption-badge">
+            <span class="status-dot insecure" id="tg-status-dot"></span>
+            <span id="tg-status-text">MTProto 2.0 · Regular Chat (NOT E2EE)</span>
+          </span>
+        </div>
+        <div class="sim-header-toggle">
+          <label class="toggle-switch">
+            <input type="checkbox" id="tg-secret-toggle">
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="toggle-label">Secret Chat</span>
+        </div>
+      </div>
+
+      <div class="sim-tabs">
+        <div class="sim-tab active" data-tab="tg-chat" data-app="telegram">💬 Live Chat</div>
+        <div class="sim-tab" data-tab="tg-keygen" data-app="telegram">🔑 DH Key Exchange</div>
+        <div class="sim-tab" data-tab="tg-crypto" data-app="telegram">🔒 Encryption Flow</div>
+        <div class="sim-tab" data-tab="tg-compare" data-app="telegram">📊 Limitations</div>
+      </div>
+
+      <div class="sim-body">
+        <!-- Chat Tab -->
+        <div class="tab-content active" id="tab-tg-chat">
+          <div class="chat-panel">
+            <div class="chat-messages" id="tg-messages">
+              <div class="system-message warning" id="tg-system-msg">
+                <span class="material-icons-round">warning</span>
+                Regular chats are NOT end-to-end encrypted. Toggle "Secret Chat" for E2EE.
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" class="chat-input" id="tg-input" placeholder="Type a message..." autocomplete="off">
+              <button class="send-btn telegram" id="tg-send">
+                <span class="material-icons-round">send</span>
+              </button>
+            </div>
+          </div>
+          <div class="crypto-panel" id="tg-crypto-panel">
+            <h3>🔐 Encryption Details</h3>
+            <div id="tg-crypto-details">
+              <div class="crypto-step">
+                <div class="crypto-step-title">Session Status</div>
+                <div class="crypto-step-value">Waiting for first message...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Exchange Tab -->
+        <div class="tab-content" id="tab-tg-keygen">
+          <div class="keygen-panel">
+            <h3>🔑 Diffie-Hellman Key Exchange (Simplified)</h3>
+            <p class="keygen-desc">Telegram uses a custom Diffie-Hellman exchange for Secret Chats. Two parties agree on a shared secret without ever transmitting it.</p>
+
+            <button class="btn-primary" id="tg-keygen-btn" style="max-width:300px;margin:20px 0;">
+              <span class="material-icons-round">vpn_key</span>
+              Run DH Key Exchange
+            </button>
+
+            <div id="tg-keygen-output" class="keygen-output"></div>
+          </div>
+        </div>
+
+        <!-- Encryption Flow Tab -->
+        <div class="tab-content" id="tab-tg-crypto">
+          <div class="encryption-flow-panel">
+            <h3>🔒 AES-256 Encryption (MTProto 2.0)</h3>
+            <p class="keygen-desc">Telegram uses AES-256 for message encryption, but without the Double Ratchet — the same key is reused.</p>
+
+            <div class="flow-input-group">
+              <input type="text" class="chat-input" id="tg-flow-input" placeholder="Enter plaintext message..." value="Hello! Telegram encryption test.">
+              <button class="btn-primary" id="tg-flow-btn" style="width:auto;padding:12px 24px;">Encrypt</button>
+            </div>
+
+            <div id="tg-flow-output" class="flow-output"></div>
+          </div>
+        </div>
+
+        <!-- Limitations Tab -->
+        <div class="tab-content" id="tab-tg-compare">
+          <div class="limitations-panel">
+            <h3>📊 Telegram MTProto 2.0 — Known Limitations</h3>
+            <div class="limitation-cards">
+              <div class="limitation-card danger">
+                <span class="material-icons-round">warning</span>
+                <h4>No Default E2EE</h4>
+                <p>Regular chats are encrypted client-to-server only. Telegram servers can read your messages. Only "Secret Chats" use E2EE.</p>
+              </div>
+              <div class="limitation-card danger">
+                <span class="material-icons-round">sync_disabled</span>
+                <h4>No Double Ratchet</h4>
+                <p>No per-message key rotation. If a key is compromised, all messages encrypted with that key are exposed.</p>
+              </div>
+              <div class="limitation-card warning">
+                <span class="material-icons-round">cloud_off</span>
+                <h4>No Post-Compromise Security</h4>
+                <p>Unlike Signal's self-healing ratchet, a compromised key in Telegram stays compromised.</p>
+              </div>
+              <div class="limitation-card warning">
+                <span class="material-icons-round">code_off</span>
+                <h4>Closed-Source Server</h4>
+                <p>Server code is not open-source. Users must trust Telegram's servers with their unencrypted regular chat data.</p>
+              </div>
+              <div class="limitation-card info">
+                <span class="material-icons-round">devices</span>
+                <h4>Secret Chats: Device-Bound</h4>
+                <p>Secret Chat messages don't sync across devices and can't be forwarded, limiting usability.</p>
+              </div>
+              <div class="limitation-card info">
+                <span class="material-icons-round">groups</span>
+                <h4>No Group E2EE</h4>
+                <p>Group chats in Telegram never use end-to-end encryption. Only 1-on-1 Secret Chats support E2EE.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- SIGNAL SIMULATOR -->
+    <!-- ═══════════════════════════════════════ -->
+    <div id="signal-screen" class="screen simulator-screen" style="--app-accent:#3A76F0;">
+      <div class="sim-header signal">
+        <button class="back-btn" onclick="navigateTo('dashboard-screen')">
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+        <div class="app-icon-small signal">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="white">
+            <path d="M16 2C8.27 2 2 8.27 2 16s6.27 14 14 14 14-6.27 14-14S23.73 2 16 2zm-1 22l-5-5 1.41-1.41L15 21.17l7.59-7.59L24 15l-9 9z"/>
+          </svg>
+        </div>
+        <div class="sim-header-info">
+          <h2>Signal E2EE Simulator</h2>
+          <span class="encryption-badge">
+            <span class="status-dot secure"></span>
+            Signal Protocol · Full E2EE · Sealed Sender
+          </span>
+        </div>
+      </div>
+
+      <div class="sim-tabs">
+        <div class="sim-tab active" data-tab="sig-chat" data-app="signal">💬 Live Chat</div>
+        <div class="sim-tab" data-tab="sig-keygen" data-app="signal">🔑 Key Generation</div>
+        <div class="sim-tab" data-tab="sig-x3dh" data-app="signal">🤝 X3DH Handshake</div>
+        <div class="sim-tab" data-tab="sig-ratchet" data-app="signal">🔄 Double Ratchet</div>
+        <div class="sim-tab" data-tab="sig-eavesdrop" data-app="signal">👁 Eavesdropper View</div>
+      </div>
+
+      <div class="sim-body">
+        <!-- Chat Tab -->
+        <div class="tab-content active" id="tab-sig-chat">
+          <div class="chat-panel">
+            <div class="chat-messages" id="sig-messages">
+              <div class="system-message">
+                <span class="material-icons-round">verified_user</span>
+                Signal Protocol active. Every message uses a unique encryption key. Forward secrecy enabled.
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" class="chat-input" id="sig-input" placeholder="Type a message..." autocomplete="off">
+              <button class="send-btn signal" id="sig-send">
+                <span class="material-icons-round">send</span>
+              </button>
+            </div>
+          </div>
+          <div class="crypto-panel" id="sig-crypto-panel">
+            <h3>🔐 Encryption Details</h3>
+            <div id="sig-crypto-details">
+              <div class="crypto-step">
+                <div class="crypto-step-title">Session Status</div>
+                <div class="crypto-step-value">Waiting for first message...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Generation Tab -->
+        <div class="tab-content" id="tab-sig-keygen">
+          <div class="keygen-panel">
+            <h3>🔑 Full Key Generation Suite</h3>
+            <p class="keygen-desc">Signal uses multiple key types. Generate all four types used in real E2EE systems: RSA-2048, ECC P-256, AES-256, and X25519.</p>
+
+            <button class="btn-primary" id="sig-keygen-btn" style="max-width:300px;margin:20px 0;">
+              <span class="material-icons-round">vpn_key</span>
+              Generate All Key Types
+            </button>
+
+            <div id="sig-keygen-output" class="keygen-output"></div>
+          </div>
+        </div>
+
+        <!-- X3DH Tab -->
+        <div class="tab-content" id="tab-sig-x3dh">
+          <div class="keygen-panel">
+            <h3>🤝 X3DH Extended Triple Diffie-Hellman</h3>
+            <p class="keygen-desc">The X3DH protocol enables offline key agreement. Alice can message Bob even when Bob is completely offline, using pre-uploaded keys.</p>
+
+            <button class="btn-primary" id="sig-x3dh-btn" style="max-width:300px;margin:20px 0;">
+              <span class="material-icons-round">handshake</span>
+              Run Full X3DH Handshake
+            </button>
+
+            <div id="sig-x3dh-output" class="keygen-output"></div>
+          </div>
+        </div>
+
+        <!-- Double Ratchet Tab -->
+        <div class="tab-content" id="tab-sig-ratchet">
+          <div class="keygen-panel">
+            <h3>🔄 Double Ratchet — Per-Message Key Derivation</h3>
+            <p class="keygen-desc">Every message gets its own unique encryption key. Stealing one key reveals exactly one message — nothing else. This is forward secrecy in action.</p>
+
+            <button class="btn-primary" id="sig-ratchet-btn" style="max-width:300px;margin:20px 0;">
+              <span class="material-icons-round">sync</span>
+              Simulate Ratchet (3 Messages)
+            </button>
+
+            <div id="sig-ratchet-output" class="keygen-output"></div>
+          </div>
+        </div>
+
+        <!-- Eavesdropper Tab -->
+        <div class="tab-content" id="tab-sig-eavesdrop">
+          <div class="eavesdrop-panel">
+            <h3>👁 Network Eavesdropper View</h3>
+            <p class="keygen-desc">This shows what an attacker intercepting the network would see. They can observe encrypted packets but cannot decrypt them without the keys.</p>
+
+            <div class="eavesdrop-split">
+              <div class="eavesdrop-side">
+                <h4><span class="material-icons-round" style="color:#25D366;">person</span> Alice & Bob's View (Decrypted)</h4>
+                <div id="sig-alice-view" class="eavesdrop-log">
+                  <p class="empty-state">Send messages in the Live Chat tab first</p>
+                </div>
+              </div>
+              <div class="eavesdrop-side attacker">
+                <h4><span class="material-icons-round" style="color:#ff4757;">visibility</span> Attacker's View (Encrypted)</h4>
+                <div id="sig-attacker-view" class="eavesdrop-log">
+                  <p class="empty-state">Send messages in the Live Chat tab first</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

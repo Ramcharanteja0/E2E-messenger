@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E2E messanger — Protocol Comparison</title>
+  <meta name="description" content="Real-time E2EE chat comparing WhatsApp, Telegram, and Signal encryption protocols">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <div id="toast-container" class="toast-container"></div>
+    <div id="notifications-container" class="notifications-container"></div>
+
+    <!-- ═══════════ SPLASH ═══════════ -->
+    <div id="splash-screen" class="screen splash-screen active">
+      <div class="splash-bg">
+        <div class="particle" style="--x:10%;--y:20%;--duration:6s;--delay:0s;"></div>
+        <div class="particle" style="--x:80%;--y:15%;--duration:8s;--delay:1s;"></div>
+        <div class="particle" style="--x:30%;--y:70%;--duration:7s;--delay:2s;"></div>
+        <div class="particle" style="--x:70%;--y:60%;--duration:5s;--delay:0.5s;"></div>
+        <div class="particle" style="--x:50%;--y:40%;--duration:9s;--delay:1.5s;"></div>
+        <div class="splash-content">
+          <div class="splash-logo">
+            <span class="material-icons-round">lock</span>
+            <div class="splash-rings"><div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div></div>
+          </div>
+          <h1 class="splash-title">E2E messanger</h1>
+          <p class="splash-subtitle">End-to-End Encryption Protocol Comparison</p>
+          <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ LOGIN / REGISTER ═══════════ -->
+    <div id="login-screen" class="screen login-screen">
+      <div class="login-bg-effects">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+      </div>
+      <div class="login-card">
+        <div class="login-icon">
+          <span class="material-icons-round">shield</span>
+        </div>
+        <h2 id="auth-title">Welcome Back</h2>
+        <p id="auth-subtitle">Sign in to your E2EE account</p>
+        <div id="auth-error" class="form-error" style="display:none;"></div>
+
+        <div id="register-name-group" class="form-group" style="display:none;">
+          <label for="reg-name">Display Name</label>
+          <input type="text" id="reg-name" placeholder="e.g. Alice" maxlength="20" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="auth-username">Username</label>
+          <input type="text" id="auth-username" placeholder="Enter username" maxlength="20" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" placeholder="Enter password" maxlength="30">
+        </div>
+
+        <button id="auth-btn" class="btn-primary" onclick="handleAuth()">
+          <span class="material-icons-round">login</span>
+          <span id="auth-btn-text">Sign In</span>
+        </button>
+        <div class="login-divider"><span>or</span></div>
+        <button class="btn-secondary" onclick="toggleAuthMode()">
+          <span id="toggle-text">Don't have an account? Register</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════ DASHBOARD ═══════════ -->
+    <div id="dashboard-screen" class="screen dashboard-screen">
+      <div class="dashboard-header">
+        <div>
+          <h1>E2E messanger</h1>
+          <p class="dashboard-subtitle">Logged in as <span id="user-display-name" class="partner-highlight">User</span></p>
+        </div>
+        <div class="header-right">
+          <div class="user-badge">
+            <span class="material-icons-round">person</span>
+            <span id="header-username">user</span>
+          </div>
+          <button class="logout-btn" onclick="logout()">
+            <span class="material-icons-round">logout</span> Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Online Users Panel -->
+      <div class="online-users-section">
+        <h2><span class="material-icons-round" style="vertical-align:middle;color:var(--accent-whatsapp);">group</span> Online Users</h2>
+        <div id="online-users-list" class="online-users-list">
+          <p class="empty-state">No other users online. Open another tab and login as a different user.</p>
+        </div>
+      </div>
+
+      <!-- 3 App Cards -->
+      <div class="apps-section-title">
+        <h2>Choose Protocol to Chat</h2>
+        <p>Select a user above, then pick a protocol below:</p>
+      </div>
+      <div class="apps-grid">
+        <div class="app-card whatsapp">
+          <div class="app-icon whatsapp" style="position:relative;">
+            <div id="badge-whatsapp" class="app-badge" style="display:none;">1</div>
+            <span class="material-icons-round" style="color:white;font-size:2.5rem;">chat</span>
+          </div>
+          <h3>WhatsApp</h3>
+          <p class="protocol-name">Signal Protocol (ECDH + AES-GCM)</p>
+          <div class="protocol-tags">
+            <span class="protocol-tag">Key Ratcheting</span>
+            <span class="protocol-tag">Forward Secrecy</span>
+          </div>
+          <div id="action-area-whatsapp" style="margin-top:auto;">
+            <button class="launch-btn whatsapp" onclick="startChat('whatsapp', event)">Start Chat</button>
+          </div>
+        </div>
+        <div class="app-card telegram">
+          <div class="app-icon telegram" style="position:relative;">
+            <div id="badge-telegram" class="app-badge" style="display:none;">1</div>
+            <span class="material-icons-round" style="color:white;font-size:2.5rem;">send</span>
+          </div>
+          <h3>Telegram</h3>
+          <p class="protocol-name">MTProto 2.0 (DH + AES-256)</p>
+          <div class="protocol-tags">
+            <span class="protocol-tag">Static Key</span>
+            <span class="protocol-tag">Secret Chat Only</span>
+          </div>
+          <div id="action-area-telegram" style="margin-top:auto;">
+            <button class="launch-btn telegram" onclick="startChat('telegram', event)">Start Chat</button>
+          </div>
+        </div>
+        <div class="app-card signal">
+          <div class="app-icon signal" style="position:relative;">
+            <div id="badge-signal" class="app-badge" style="display:none;">1</div>
+            <span class="material-icons-round" style="color:white;font-size:2.5rem;">security</span>
+          </div>
+          <h3>Signal</h3>
+          <p class="protocol-name">X3DH + Double Ratchet (Gold Standard)</p>
+          <div class="protocol-tags">
+            <span class="protocol-tag">Double Ratchet</span>
+            <span class="protocol-tag">Full Forward Secrecy</span>
+          </div>
+          <div id="action-area-signal" style="margin-top:auto;">
+            <button class="launch-btn signal" onclick="startChat('signal', event)">Start Chat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison -->
+      <div class="comparison-section">
+        <h2>Protocol Comparison</h2>
+        <div class="table-scroll">
+          <table class="comparison-table">
+            <thead>
+              <tr><th>Feature</th><th>WhatsApp</th><th>Telegram</th><th>Signal</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>E2EE Default</td><td class="checkmark">✓ Always</td><td class="crossmark">✗ Secret Only</td><td class="checkmark">✓ Always</td></tr>
+              <tr><td>Key Exchange</td><td>ECDH</td><td>DH (2048-bit)</td><td>X3DH</td></tr>
+              <tr><td>Encryption</td><td>AES-256-GCM</td><td>AES-256-IGE</td><td>AES-256-GCM</td></tr>
+              <tr><td>Key Rotation</td><td class="checkmark">✓ Per message</td><td class="crossmark">✗ Static</td><td class="checkmark">✓ Double Ratchet</td></tr>
+              <tr><td>Forward Secrecy</td><td class="verdict-decent">Partial</td><td class="verdict-weak">None</td><td class="verdict-gold">⭐ Full</td></tr>
+              <tr><td>Open Source</td><td class="crossmark">✗ Partial</td><td class="checkmark">✓ Client</td><td class="verdict-gold">⭐ Full</td></tr>
+              <tr><td>Verdict</td><td class="verdict-decent">Good</td><td class="verdict-weak">Weak</td><td class="verdict-gold">⭐ Best</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ CHAT SCREEN ═══════════ -->
+    <div id="chat-screen" class="screen chat-screen simulator-screen">
+      <div id="chat-header" class="sim-header whatsapp">
+        <button class="back-btn" onclick="leaveChat()">
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+        <div id="chat-app-icon" class="app-icon-small whatsapp">
+          <span class="material-icons-round" style="color:white;font-size:1.2rem;">chat</span>
+        </div>
+        <div class="sim-header-info">
+          <h2 id="chat-partner-name">Partner</h2>
+          <div class="encryption-badge">
+            <span class="status-dot secure"></span>
+            <span id="chat-protocol-label">WhatsApp E2EE</span>
+          </div>
+        </div>
+        <div class="partner-status">
+          <span class="status-dot secure" id="partner-dot"></span>
+          <span id="partner-online-label">online</span>
+        </div>
+      </div>
+
+      <div class="sim-tabs">
+        <div class="sim-tab active" onclick="switchTab(this,'chat-tab')">💬 Chat</div>
+        <div class="sim-tab" onclick="switchTab(this,'crypto-tab')">🔐 Encryption</div>
+        <div class="sim-tab" onclick="switchTab(this,'analysis-tab')">📊 Analysis</div>
+      </div>
+
+      <!-- Chat Tab -->
+      <div id="chat-tab" class="tab-content active">
+        <div class="sim-body">
+          <div class="chat-panel">
+            <div id="chat-messages" class="chat-messages">
+              <div class="system-message">
+                <span class="material-icons-round">enhanced_encryption</span>
+                Messages are end-to-end encrypted
+              </div>
+            </div>
+            <div id="typing-indicator" class="typing-bar" style="display:none;">
+              <span class="typing-name">Partner</span> is typing<span class="typing-dots-inline">...</span>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" id="chat-input" class="chat-input" placeholder="Type a message..." autocomplete="off">
+              <button id="send-btn" class="send-btn whatsapp" onclick="sendMessage()">
+                <span class="material-icons-round">send</span>
+              </button>
+            </div>
+          </div>
+          <div class="crypto-panel">
+            <h3>🔐 Live Encryption</h3>
+            <div id="crypto-live"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Encryption Tab -->
+      <div id="crypto-tab" class="tab-content">
+        <div class="keygen-panel">
+          <h3>🔑 Key Exchange Log</h3>
+          <div id="key-log"></div>
+          <h3 style="margin-top:24px;">📝 Message History</h3>
+          <div id="msg-history"></div>
+        </div>
+      </div>
+
+      <!-- Analysis Tab -->
+      <div id="analysis-tab" class="tab-content">
+        <div class="keygen-panel">
+          <h3>📊 Session Stats</h3>
+          <div class="analysis-grid">
+            <div class="analysis-card"><div class="analysis-label">Sent</div><div class="analysis-value" id="s-sent">0</div></div>
+            <div class="analysis-card"><div class="analysis-label">Received</div><div class="analysis-value" id="s-recv">0</div></div>
+            <div class="analysis-card"><div class="analysis-label">Key Changes</div><div class="analysis-value" id="s-keys">0</div></div>
+            <div class="analysis-card"><div class="analysis-label">Avg Time</div><div class="analysis-value" id="s-time">0ms</div></div>
+          </div>
+          <h3 style="margin-top:24px;">Protocol Features</h3>
+          <div id="proto-features" class="limitation-cards"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
