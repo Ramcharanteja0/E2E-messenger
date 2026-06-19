@@ -6,6 +6,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 const server = http.createServer(app);
@@ -14,10 +15,26 @@ const io = new Server(server, { cors: { origin: '*' } });
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 
-// ─── In-memory stores ────────────────────────────────────
-const users = new Map();       // username -> { password, displayName }
+// ─── In-memory stores & Persistence ────────────────────────
+const DATA_FILE = path.join(__dirname, 'users.json');
+let initialUsers = [];
+if (fs.existsSync(DATA_FILE)) {
+  try {
+    const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    initialUsers = Object.entries(data);
+  } catch (err) {
+    console.error('Failed to load users.json', err);
+  }
+}
+
+const users = new Map(initialUsers);       // username -> { password, displayName }
 const onlineUsers = new Map(); // socketId -> { username, socketId }
 const chatSessions = new Map(); // sessionKey -> { users, protocol, messages[] }
+
+function saveUsers() {
+  const obj = Object.fromEntries(users);
+  fs.writeFileSync(DATA_FILE, JSON.stringify(obj, null, 2), 'utf8');
+}
 
 // ─── REST: Auth ──────────────────────────────────────────
 app.post('/api/register', (req, res) => {
@@ -25,6 +42,7 @@ app.post('/api/register', (req, res) => {
   if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
   if (users.has(username.toLowerCase())) return res.status(409).json({ error: 'Username already taken' });
   users.set(username.toLowerCase(), { password, displayName: displayName || username });
+  saveUsers(); // Save to disk
   console.log(`[AUTH] Registered: ${username}`);
   res.json({ success: true, username: username.toLowerCase(), displayName: displayName || username });
 });
